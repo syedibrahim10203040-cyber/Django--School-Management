@@ -1,0 +1,152 @@
+{% extends 'school_app/fees/base_fees.html' %}
+{% load widget_tweaks %}
+
+{% block title %}{{ title }} - {{ block.super }}{% endblock %}
+
+{% block fees_content %}
+<div class="bg-white shadow overflow-hidden sm:rounded-lg">
+    <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+        <h3 class="text-lg leading-6 font-medium text-gray-900">
+            {{ title }}
+        </h3>
+        <p class="mt-1 max-w-2xl text-sm text-gray-500">
+            {% if form.instance.pk %}
+                Last updated on {{ form.instance.updated_at|date:"F j, Y" }}
+            {% else %}
+                Fill in the details below to create a new fee structure.
+            {% endif %}
+        </p>
+    </div>
+    
+    <form method="post" class="px-4 py-5 sm:p-6">
+        {% csrf_token %}
+        
+        {% if form.non_field_errors %}
+        <div class="mb-4 bg-red-50 border-l-4 border-red-400 p-4">
+            <div class="flex">
+                <div class="flex-shrink-0">
+                    <svg class="h-5 w-5 text-red-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+                    </svg>
+                </div>
+                <div class="ml-3">
+                    <p class="text-sm text-red-700">
+                        {% for error in form.non_field_errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+        <div class="space-y-6">
+            <div class="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
+                <!-- Name -->
+                <div class="sm:col-span-4">
+                    <label for="{{ form.name.id_for_label }}" class="block text-sm font-medium text-gray-700">
+                        {{ form.name.label }}
+                        {% if form.name.field.required %}<span class="text-red-500">*</span>{% endif %}
+                    </label>
+                    <div class="mt-1">
+                        {% render_field form.name class+="shadow-sm focus:ring-blue-500 focus:border-blue-500 block w-full sm:text-sm border-gray-300 rounded-md" %}
+                    </div>
+                    {% if form.name.errors %}
+                        <p class="mt-2 text-sm text-red-600">{{ form.name.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                
+                <!-- Fee Type -->
+                <div class="sm:col-span-2">
+                    <label for="{{ form.fee_type.id_for_label }}" class="block text-sm font-medium text-gray-700">
+                        {{ form.fee_type.label }}
+                        {% if form.fee_type.field.required %}<span class="text-red-500">*</span>{% endif %}
+                    </label>
+                    <div class="mt-1">
+                        {% render_field form.fee_type class+="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md" %}
+                    </div>
+                    {% if form.fee_type.errors %}
+                        <p class="mt-2 text-sm text-red-600">{{ form.fee_type.errors.0 }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
+                <!-- Student Class -->
+                <div class="sm:col-span-3">
+                    <label for="{{ form.student_class.id_for_label }}" class="block text-sm font-medium text-gray-700">
+                        {{ form.student_class.label }}
+                        {% if form.student_class.field.required %}<span class="text-red-500">*</span>{% endif %}
+                    </label>
+                    <div class="mt-1">
+                        {% render_field form.student_class class+="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md" %}
+                    </div>
+                    {% if form.student_class.errors %}
+                        <p class="mt-2 text-sm text-red-600">{{ form.student_class.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                
+                <!-- Amount -->
+                <div class="sm:col-span-3">
+                    <label for="{{ form.amount.id_for_label }}" class="block text-sm font-medium text-gray-700">
+                        {{ form.amount.label }}
+                        {% if form.amount.field.required %}<span class="text-red-500">*</span>{% endif %}
+                    </label>
+                    <div class="mt-1 relative rounded-md shadow-sm">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <span class="text-gray-500 sm:text-sm">$</span>
+                        </div>
+                        {% render_field form.amount class+="focus:ring-blue-500 focus:border-blue-500 block w-full pl-7 pr-12 sm:text-sm border-gray-300 rounded-md" %}
+                    </div>
+                    {% if form.amount.errors %}
+                        <p class="mt-2 text-sm text-red-600">{{ form.amount.errors.0 }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Description -->
+            <div>
+                <label for="{{ form.description.id_for_label }}" class="block text-sm font-medium text-gray-700">
+                    {{ form.description.label }}
+                    {% if form.description.field.required %}<span class="text-red-500">*</span>{% endif %}
+                </label>
+                <div class="mt-1">
+                    {% render_field form.description class+="shadow-sm focus:ring-blue-500 focus:border-blue-500 block w-full sm:text-sm border border-gray-300 rounded-md" rows="3" %}
+                </div>
+                <p class="mt-2 text-sm text-gray-500">A brief description of this fee structure.</p>
+                {% if form.description.errors %}
+                    <p class="mt-2 text-sm text-red-600">{{ form.description.errors.0 }}</p>
+                {% endif %}
+            </div>
+            
+            <!-- Is Active -->
+            <div class="flex items-start">
+                <div class="flex items-center h-5">
+                    {% render_field form.is_active class+="focus:ring-blue-500 h-4 w-4 text-blue-600 border-gray-300 rounded" %}
+                </div>
+                <div class="ml-3 text-sm">
+                    <label for="{{ form.is_active.id_for_label }}" class="font-medium text-gray-700">
+                        {{ form.is_active.label }}
+                    </label>
+                    <p class="text-gray-500">Uncheck to deactivate this fee structure.</p>
+                </div>
+                {% if form.is_active.errors %}
+                    <p class="mt-2 text-sm text-red-600">{{ form.is_active.errors.0 }}</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Form Actions -->
+        <div class="mt-8 pt-5 border-t border-gray-200">
+            <div class="flex justify-end">
+                <a href="{% url 'fees:fee_structure_list' %}" class="bg-white py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                    Cancel
+                </a>
+                <button type="submit" class="ml-3 inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                    {% if form.instance.pk %}Update{% else %}Create{% endif %} Fee Structure
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

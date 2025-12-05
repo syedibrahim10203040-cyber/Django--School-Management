@@ -1,0 +1,200 @@
+{% extends 'school_app/base.html' %}
+{% load static %}
+
+{% block title %}Fees Management{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-6">
+    <div class="bg-white rounded-lg shadow-md overflow-hidden">
+        <!-- Header -->
+        <div class="bg-blue-600 text-white px-6 py-4">
+            <h1 class="text-2xl font-semibold">Fees Management</h1>
+            <p class="text-blue-100">Manage all fee-related activities</p>
+        </div>
+        
+        <!-- Navigation Tabs -->
+        <div class="border-b border-gray-200">
+            <nav class="flex -mb-px">
+                <a href="{% url 'fees:student_fee_list' %}" 
+                   class="px-4 py-3 text-sm font-medium {% if 'student-fees' in request.path %}text-blue-600 border-b-2 border-blue-500{% else %}text-gray-500 hover:text-gray-700 hover:border-gray-300{% endif %} whitespace-nowrap">
+                    Student Fees
+                </a>
+                <a href="{% url 'fees:fee_payment_list' %}" 
+                   class="px-4 py-3 text-sm font-medium {% if 'fee-payments' in request.path %}text-blue-600 border-b-2 border-blue-500{% else %}text-gray-500 hover:text-gray-700 hover:border-gray-300{% endif %} whitespace-nowrap">
+                    Fee Payments
+                </a>
+                <a href="{% url 'fees:fee_structure_list' %}" 
+                   class="px-4 py-3 text-sm font-medium {% if 'fee-structures' in request.path %}text-blue-600 border-b-2 border-blue-500{% else %}text-gray-500 hover:text-gray-700 hover:border-gray-300{% endif %} whitespace-nowrap">
+                    Fee Structures
+                </a>
+                <a href="{% url 'fees:fee_discount_list' %}" 
+                   class="px-4 py-3 text-sm font-medium {% if 'fee-discounts' in request.path %}text-blue-600 border-b-2 border-blue-500{% else %}text-gray-500 hover:text-gray-700 hover:border-gray-300{% endif %} whitespace-nowrap">
+                    Fee Discounts
+                </a>
+            </nav>
+        </div>
+        
+        <!-- Page Content -->
+        <div class="p-6">
+            {% block fees_content %}
+            {% endblock %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Include any fee-specific JavaScript here -->
+<script>
+    // Enable tooltips
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize any tooltips
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+        
+        // Initialize datepickers
+        var dateInputs = document.querySelectorAll('input[type="date"]');
+        dateInputs.forEach(function(input) {
+            if (!input.value) {
+                var today = new Date().toISOString().split('T')[0];
+                input.value = today;
+            }
+        });
+    });
+    
+    // Function to update amount based on fee structure selection
+    function updateFeeAmount(selectElement) {
+        var feeStructureId = selectElement.value;
+        var amountInput = document.getElementById('id_amount');
+        var feeTypeDisplay = document.getElementById('fee-type-display');
+        var descriptionDisplay = document.getElementById('fee-description');
+        
+        if (feeStructureId) {
+            // Make AJAX call to get fee structure details
+            fetch(`/fees/ajax/fee-structure/${feeStructureId}/`)
+                .then(response => response.json())
+                .then(data => {
+                    if (amountInput && data.amount) {
+                        amountInput.value = data.amount;
+                    }
+                    if (feeTypeDisplay) {
+                        feeTypeDisplay.textContent = data.fee_type || 'N/A';
+                    }
+                    if (descriptionDisplay) {
+                        descriptionDisplay.textContent = data.description || 'No description available.';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching fee structure details:', error);
+                });
+        } else {
+            if (amountInput) amountInput.value = '';
+            if (feeTypeDisplay) feeTypeDisplay.textContent = 'N/A';
+            if (descriptionDisplay) descriptionDisplay.textContent = 'Select a fee structure to see details.';
+        }
+    }
+    
+    // Function to update fee structures based on student selection
+    function updateFeeStructures(selectElement) {
+        var studentId = selectElement.value;
+        var feeStructureSelect = document.getElementById('id_fee_structure');
+        
+        if (studentId) {
+            // Clear existing options except the first one
+            while (feeStructureSelect.options.length > 1) {
+                feeStructureSelect.remove(1);
+            }
+            
+            // Make AJAX call to get fee structures for the selected student
+            fetch(`/fees/ajax/student/${studentId}/fees/`)
+                .then(response => response.json())
+                .then(data => {
+                    // Add new options
+                    data.fee_structures.forEach(function(fee) {
+                        var option = new Option(fee.name, fee.id);
+                        feeStructureSelect.add(option);
+                    });
+                    
+                    // Trigger change event to update amount and other fields
+                    if (feeStructureSelect.options.length > 1) {
+                        feeStructureSelect.dispatchEvent(new Event('change'));
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching fee structures:', error);
+                });
+        } else {
+            // Clear fee structure select
+            while (feeStructureSelect.options.length > 1) {
+                feeStructureSelect.remove(1);
+            }
+        }
+    }
+    
+    // Function to calculate discount amount
+    function calculateDiscount() {
+        var amount = parseFloat(document.getElementById('id_amount').value) || 0;
+        var discountType = document.getElementById('id_discount_type').value;
+        var discountValue = parseFloat(document.getElementById('id_value').value) || 0;
+        var discountAmount = 0;
+        
+        if (discountType === 'PERCENT') {
+            discountAmount = (amount * discountValue) / 100;
+        } else {
+            discountAmount = Math.min(amount, discountValue);
+        }
+        
+        document.getElementById('discount-amount-display').textContent = discountAmount.toFixed(2);
+    }
+    
+    // Function to calculate net amount
+    function calculateNetAmount() {
+        var amount = parseFloat(document.getElementById('id_amount').value) || 0;
+        var discountAmount = parseFloat(document.getElementById('discount-amount-display').textContent) || 0;
+        var netAmount = amount - discountAmount;
+        
+        document.getElementById('net-amount-display').textContent = netAmount.toFixed(2);
+    }
+    
+    // Function to format currency input
+    function formatCurrency(input) {
+        // Remove non-numeric characters
+        let value = input.value.replace(/[^0-9.]/g, '');
+        
+        // Ensure only one decimal point
+        const decimalCount = (value.match(/\./g) || []).length;
+        if (decimalCount > 1) {
+            value = value.replace(/\.+$/, '');
+        }
+        
+        // Update the input value
+        input.value = value;
+    }
+    
+    // Add event listeners for currency inputs
+    document.addEventListener('DOMContentLoaded', function() {
+        const currencyInputs = document.querySelectorAll('input.currency');
+        currencyInputs.forEach(input => {
+            input.addEventListener('input', function() {
+                formatCurrency(this);
+                // Trigger calculations if needed
+                if (this.id === 'id_amount' || this.id === 'id_value') {
+                    calculateDiscount();
+                    calculateNetAmount();
+                }
+            });
+        });
+        
+        // Add event listener for discount type change
+        const discountTypeSelect = document.getElementById('id_discount_type');
+        if (discountTypeSelect) {
+            discountTypeSelect.addEventListener('change', function() {
+                calculateDiscount();
+                calculateNetAmount();
+            });
+        }
+    });
+</script>
+{% endblock %}

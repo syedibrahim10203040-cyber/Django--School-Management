@@ -1,0 +1,166 @@
+{% extends 'school_app/base.html' %}
+
+{% block title %}{{ student.full_name }} - School Management System{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <a href="{% url 'student_list' %}" class="text-blue-600 hover:text-blue-800 flex items-center space-x-1 mb-4">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        <span>Back to Students</span>
+    </a>
+    <div class="flex justify-between items-start">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">{{ student.full_name }}</h1>
+            <p class="text-gray-600 mt-1">Roll Number: {{ student.roll_number }}</p>
+        </div>
+        <div class="flex space-x-3">
+            <a href="{% url 'student_update' student.pk %}" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors">
+                <i data-lucide="edit" class="w-4 h-4"></i>
+                <span>Edit</span>
+            </a>
+            <a href="{% url 'student_delete' student.pk %}" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                <span>Delete</span>
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Main Information -->
+    <div class="lg:col-span-2 space-y-6">
+        <!-- Personal Information -->
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                <i data-lucide="user" class="w-5 h-5 mr-2 text-blue-600"></i>
+                Personal Information
+            </h2>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <p class="text-sm text-gray-500">First Name</p>
+                    <p class="text-gray-900 font-medium">{{ student.first_name }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">Last Name</p>
+                    <p class="text-gray-900 font-medium">{{ student.last_name }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">Gender</p>
+                    <p class="text-gray-900 font-medium">{{ student.get_gender_display }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">Date of Birth</p>
+                    <p class="text-gray-900 font-medium">{{ student.date_of_birth|date:"F d, Y" }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">Blood Group</p>
+                    <p class="text-gray-900 font-medium">{{ student.blood_group|default:"N/A" }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">Status</p>
+                    {% if student.is_active %}
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Active</span>
+                    {% else %}
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Inactive</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Information -->
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                <i data-lucide="mail" class="w-5 h-5 mr-2 text-blue-600"></i>
+                Contact Information
+            </h2>
+            <div class="grid grid-cols-1 gap-4">
+                <div>
+                    <p class="text-sm text-gray-500">Email</p>
+                    <p class="text-gray-900 font-medium">{{ student.email|default:"N/A" }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">Phone</p>
+                    <p class="text-gray-900 font-medium">{{ student.phone|default:"N/A" }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">Address</p>
+                    <p class="text-gray-900 font-medium">{{ student.address }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Guardian Information -->
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                <i data-lucide="users" class="w-5 h-5 mr-2 text-blue-600"></i>
+                Guardian Information
+            </h2>
+            <div class="grid grid-cols-1 gap-4">
+                <div>
+                    <p class="text-sm text-gray-500">Guardian Name</p>
+                    <p class="text-gray-900 font-medium">{{ student.guardian_name }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">Guardian Phone</p>
+                    <p class="text-gray-900 font-medium">{{ student.guardian_phone }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">Guardian Email</p>
+                    <p class="text-gray-900 font-medium">{{ student.guardian_email|default:"N/A" }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="space-y-6">
+        <!-- Academic Information -->
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                <i data-lucide="book-open" class="w-5 h-5 mr-2 text-blue-600"></i>
+                Academic Info
+            </h2>
+            <div class="space-y-4">
+                <div>
+                    <p class="text-sm text-gray-500">Class</p>
+                    {% if student.student_class %}
+                        <p class="text-gray-900 font-medium">{{ student.student_class }}</p>
+                    {% else %}
+                        <p class="text-gray-400">Not assigned</p>
+                    {% endif %}
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">Roll Number</p>
+                    <p class="text-gray-900 font-medium">{{ student.roll_number }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">Admission Date</p>
+                    <p class="text-gray-900 font-medium">{{ student.admission_date|date:"F d, Y" }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Metadata -->
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                <i data-lucide="info" class="w-5 h-5 mr-2 text-blue-600"></i>
+                Metadata
+            </h2>
+            <div class="space-y-4">
+                <div>
+                    <p class="text-sm text-gray-500">Created At</p>
+                    <p class="text-gray-900 font-medium text-sm">{{ student.created_at|date:"F d, Y H:i" }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">Last Updated</p>
+                    <p class="text-gray-900 font-medium text-sm">{{ student.updated_at|date:"F d, Y H:i" }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    lucide.createIcons();
+</script>
+{% endblock %}

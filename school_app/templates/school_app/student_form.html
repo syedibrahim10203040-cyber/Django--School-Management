@@ -1,0 +1,178 @@
+{% extends 'school_app/base.html' %}
+
+{% block title %}{{ action }} Student - School Management System{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <a href="{% url 'student_list' %}" class="text-blue-600 hover:text-blue-800 flex items-center space-x-1 mb-4">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        <span>Back to Students</span>
+    </a>
+    <h1 class="text-3xl font-bold text-gray-900">{{ action }} Student</h1>
+</div>
+
+<div class="bg-white rounded-lg shadow-md p-6">
+    <form method="post" class="space-y-6">
+        {% csrf_token %}
+        
+        <!-- Personal Information -->
+        <div>
+            <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center border-b pb-2">
+                <i data-lucide="user" class="w-5 h-5 mr-2 text-blue-600"></i>
+                Personal Information
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">First Name *</label>
+                    {{ form.first_name }}
+                    {% if form.first_name.errors %}
+                        <p class="text-red-500 text-sm mt-1">{{ form.first_name.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Last Name *</label>
+                    {{ form.last_name }}
+                    {% if form.last_name.errors %}
+                        <p class="text-red-500 text-sm mt-1">{{ form.last_name.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Gender *</label>
+                    {{ form.gender }}
+                    {% if form.gender.errors %}
+                        <p class="text-red-500 text-sm mt-1">{{ form.gender.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Date of Birth *</label>
+                    {{ form.date_of_birth }}
+                    {% if form.date_of_birth.errors %}
+                        <p class="text-red-500 text-sm mt-1">{{ form.date_of_birth.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Blood Group</label>
+                    {{ form.blood_group }}
+                    {% if form.blood_group.errors %}
+                        <p class="text-red-500 text-sm mt-1">{{ form.blood_group.errors.0 }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Information -->
+        <div>
+            <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center border-b pb-2">
+                <i data-lucide="mail" class="w-5 h-5 mr-2 text-blue-600"></i>
+                Contact Information
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                    {{ form.email }}
+                    {% if form.email.errors %}
+                        <p class="text-red-500 text-sm mt-1">{{ form.email.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Phone</label>
+                    {{ form.phone }}
+                    {% if form.phone.errors %}
+                        <p class="text-red-500 text-sm mt-1">{{ form.phone.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Address *</label>
+                    {{ form.address }}
+                    {% if form.address.errors %}
+                        <p class="text-red-500 text-sm mt-1">{{ form.address.errors.0 }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Guardian Information -->
+        <div>
+            <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center border-b pb-2">
+                <i data-lucide="users" class="w-5 h-5 mr-2 text-blue-600"></i>
+                Guardian Information
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Guardian Name *</label>
+                    {{ form.guardian_name }}
+                    {% if form.guardian_name.errors %}
+                        <p class="text-red-500 text-sm mt-1">{{ form.guardian_name.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Guardian Phone *</label>
+                    {{ form.guardian_phone }}
+                    {% if form.guardian_phone.errors %}
+                        <p class="text-red-500 text-sm mt-1">{{ form.guardian_phone.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Guardian Email</label>
+                    {{ form.guardian_email }}
+                    {% if form.guardian_email.errors %}
+                        <p class="text-red-500 text-sm mt-1">{{ form.guardian_email.errors.0 }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Academic Information -->
+        <div>
+            <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center border-b pb-2">
+                <i data-lucide="book-open" class="w-5 h-5 mr-2 text-blue-600"></i>
+                Academic Information
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Roll Number *</label>
+                    {{ form.roll_number }}
+                    {% if form.roll_number.errors %}
+                        <p class="text-red-500 text-sm mt-1">{{ form.roll_number.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Class</label>
+                    {{ form.student_class }}
+                    {% if form.student_class.errors %}
+                        <p class="text-red-500 text-sm mt-1">{{ form.student_class.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Admission Date *</label>
+                    {{ form.admission_date }}
+                    {% if form.admission_date.errors %}
+                        <p class="text-red-500 text-sm mt-1">{{ form.admission_date.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                <div class="flex items-center">
+                    <label class="flex items-center space-x-2">
+                        {{ form.is_active }}
+                        <span class="text-sm font-medium text-gray-700">Active Student</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="flex justify-end space-x-4 pt-4 border-t">
+            <a href="{% url 'student_list' %}" class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
+                Cancel
+            </a>
+            <button type="submit" class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors flex items-center space-x-2">
+                <i data-lucide="save" class="w-4 h-4"></i>
+                <span>{{ action }} Student</span>
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+    lucide.createIcons();
+</script>
+{% endblock %}

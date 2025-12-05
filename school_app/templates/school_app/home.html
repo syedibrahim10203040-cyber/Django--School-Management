@@ -1,0 +1,148 @@
+{% extends 'school_app/base.html' %}
+
+{% block title %}Dashboard - School Management System{% endblock %}
+
+{% block content %}
+<div class="mb-10">
+    <h1 class="text-4xl font-bold bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 bg-clip-text text-transparent mb-3">Dashboard</h1>
+    <p class="text-slate-600 text-lg">
+        Welcome back, {{ user.get_full_name }}! 
+        {% if user_school %}
+            Here's what's happening at {{ user_school.name }}.
+        {% elif user.is_super_admin %}
+            Managing {{ total_schools }} school{{ total_schools|pluralize }}.
+        {% else %}
+            Here's your overview.
+        {% endif %}
+    </p>
+</div>
+
+<!-- Statistics Cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-{% if total_schools %}5{% else %}4{% endif %} gap-6 mb-10">
+    {% if total_schools %}
+    <!-- Schools Card (Super Admin Only) -->
+    <div class="card-hover glass-effect rounded-2xl p-6 border border-red-100">
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <p class="text-slate-500 text-sm font-medium uppercase tracking-wide">Schools</p>
+                <p class="text-4xl font-bold bg-gradient-to-r from-red-600 to-pink-600 bg-clip-text text-transparent mt-2">{{ total_schools }}</p>
+            </div>
+            <div class="bg-gradient-to-br from-red-500 to-pink-600 rounded-2xl p-4 shadow-lg">
+                <i data-lucide="building" class="w-8 h-8 text-white"></i>
+            </div>
+        </div>
+        <a href="{% url 'school_list' %}" class="text-red-600 text-sm font-semibold inline-flex items-center hover:gap-2 transition-all group">
+            View all schools
+            <i data-lucide="arrow-right" class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform"></i>
+        </a>
+    </div>
+    {% endif %}
+    <!-- Students Card -->
+    <div class="card-hover glass-effect rounded-2xl p-6 border border-indigo-100">
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <p class="text-slate-500 text-sm font-medium uppercase tracking-wide">Students</p>
+                <p class="text-4xl font-bold bg-gradient-to-r from-indigo-600 to-blue-600 bg-clip-text text-transparent mt-2">{{ total_students }}</p>
+            </div>
+            <div class="bg-gradient-to-br from-indigo-500 to-blue-600 rounded-2xl p-4 shadow-lg">
+                <i data-lucide="users" class="w-8 h-8 text-white"></i>
+            </div>
+        </div>
+        <a href="{% url 'student_list' %}" class="text-indigo-600 text-sm font-semibold inline-flex items-center hover:gap-2 transition-all group">
+            View all students
+            <i data-lucide="arrow-right" class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform"></i>
+        </a>
+    </div>
+
+    <!-- Teachers Card -->
+    <div class="card-hover glass-effect rounded-2xl p-6 border border-purple-100">
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <p class="text-slate-500 text-sm font-medium uppercase tracking-wide">Teachers</p>
+                <p class="text-4xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent mt-2">{{ total_teachers }}</p>
+            </div>
+            <div class="bg-gradient-to-br from-purple-500 to-pink-600 rounded-2xl p-4 shadow-lg">
+                <i data-lucide="user-check" class="w-8 h-8 text-white"></i>
+            </div>
+        </div>
+        <a href="{% url 'teacher_list' %}" class="text-purple-600 text-sm font-semibold inline-flex items-center hover:gap-2 transition-all group">
+            View all teachers
+            <i data-lucide="arrow-right" class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform"></i>
+        </a>
+    </div>
+
+    <!-- Classes Card -->
+    <div class="card-hover glass-effect rounded-2xl p-6 border border-pink-100">
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <p class="text-slate-500 text-sm font-medium uppercase tracking-wide">Classes</p>
+                <p class="text-4xl font-bold bg-gradient-to-r from-pink-600 to-rose-600 bg-clip-text text-transparent mt-2">{{ total_classes }}</p>
+            </div>
+            <div class="bg-gradient-to-br from-pink-500 to-rose-600 rounded-2xl p-4 shadow-lg">
+                <i data-lucide="book-open" class="w-8 h-8 text-white"></i>
+            </div>
+        </div>
+        <a href="{% url 'class_list' %}" class="text-pink-600 text-sm font-semibold inline-flex items-center hover:gap-2 transition-all group">
+            View all classes
+            <i data-lucide="arrow-right" class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform"></i>
+        </a>
+    </div>
+
+    <!-- Subjects Card -->
+    <div class="card-hover glass-effect rounded-2xl p-6 border border-blue-100">
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <p class="text-slate-500 text-sm font-medium uppercase tracking-wide">Subjects</p>
+                <p class="text-4xl font-bold bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent mt-2">{{ total_subjects }}</p>
+            </div>
+            <div class="bg-gradient-to-br from-blue-500 to-cyan-600 rounded-2xl p-4 shadow-lg">
+                <i data-lucide="book" class="w-8 h-8 text-white"></i>
+            </div>
+        </div>
+        <a href="{% url 'subject_list' %}" class="text-blue-600 text-sm font-semibold inline-flex items-center hover:gap-2 transition-all group">
+            View all subjects
+            <i data-lucide="arrow-right" class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform"></i>
+        </a>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="glass-effect rounded-2xl p-8 border border-slate-200">
+    <h2 class="text-2xl font-bold text-slate-800 mb-6 flex items-center">
+        <div class="bg-gradient-to-br from-indigo-500 to-purple-600 p-2 rounded-lg mr-3">
+            <i data-lucide="zap" class="w-5 h-5 text-white"></i>
+        </div>
+        Quick Actions
+    </h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <a href="{% url 'student_create' %}" class="group flex items-center space-x-3 p-5 bg-gradient-to-br from-indigo-50 to-blue-50 border-2 border-indigo-200 rounded-xl hover:shadow-lg hover:scale-105 transition-all">
+            <div class="bg-gradient-to-br from-indigo-500 to-blue-600 p-3 rounded-lg group-hover:scale-110 transition-transform">
+                <i data-lucide="user-plus" class="w-6 h-6 text-white"></i>
+            </div>
+            <span class="font-semibold text-slate-700">Add Student</span>
+        </a>
+        <a href="{% url 'teacher_create' %}" class="group flex items-center space-x-3 p-5 bg-gradient-to-br from-purple-50 to-pink-50 border-2 border-purple-200 rounded-xl hover:shadow-lg hover:scale-105 transition-all">
+            <div class="bg-gradient-to-br from-purple-500 to-pink-600 p-3 rounded-lg group-hover:scale-110 transition-transform">
+                <i data-lucide="user-plus" class="w-6 h-6 text-white"></i>
+            </div>
+            <span class="font-semibold text-slate-700">Add Teacher</span>
+        </a>
+        <a href="{% url 'class_create' %}" class="group flex items-center space-x-3 p-5 bg-gradient-to-br from-pink-50 to-rose-50 border-2 border-pink-200 rounded-xl hover:shadow-lg hover:scale-105 transition-all">
+            <div class="bg-gradient-to-br from-pink-500 to-rose-600 p-3 rounded-lg group-hover:scale-110 transition-transform">
+                <i data-lucide="plus-circle" class="w-6 h-6 text-white"></i>
+            </div>
+            <span class="font-semibold text-slate-700">Add Class</span>
+        </a>
+        <a href="{% url 'subject_create' %}" class="group flex items-center space-x-3 p-5 bg-gradient-to-br from-blue-50 to-cyan-50 border-2 border-blue-200 rounded-xl hover:shadow-lg hover:scale-105 transition-all">
+            <div class="bg-gradient-to-br from-blue-500 to-cyan-600 p-3 rounded-lg group-hover:scale-110 transition-transform">
+                <i data-lucide="plus-circle" class="w-6 h-6 text-white"></i>
+            </div>
+            <span class="font-semibold text-slate-700">Add Subject</span>
+        </a>
+    </div>
+</div>
+
+<script>
+    lucide.createIcons();
+</script>
+{% endblock %}

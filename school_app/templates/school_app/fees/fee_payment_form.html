@@ -1,0 +1,290 @@
+{% extends 'school_app/fees/base_fees.html' %}
+{% load widget_tweaks %}
+
+{% block title %}{% if form.instance.pk %}Edit Payment{% else %}Record New Payment{% endif %} - {{ block.super }}{% endblock %}
+
+{% block fees_content %}
+<div class="bg-white shadow overflow-hidden sm:rounded-lg">
+    <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+        <h3 class="text-lg leading-6 font-medium text-gray-900">
+            {% if form.instance.pk %}
+                Edit Payment #{{ form.instance.id|stringformat:"06d" }}
+            {% else %}
+                Record New Fee Payment
+            {% endif %}
+        </h3>
+        <p class="mt-1 max-w-2xl text-sm text-gray-500">
+            {% if form.instance.pk %}
+                Payment recorded on {{ form.instance.payment_date|date:"F j, Y" }}
+            {% else %}
+                Fill in the details below to record a new payment.
+            {% endif %}
+        </p>
+    </div>
+    
+    <form method="post" class="px-4 py-5 sm:p-6">
+        {% csrf_token %}
+        
+        {% if form.non_field_errors %}
+        <div class="mb-4 bg-red-50 border-l-4 border-red-400 p-4">
+            <div class="flex">
+                <div class="flex-shrink-0">
+                    <svg class="h-5 w-5 text-red-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+                    </svg>
+                </div>
+                <div class="ml-3">
+                    <p class="text-sm text-red-700">
+                        {% for error in form.non_field_errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+        <div class="space-y-6">
+            <div class="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
+                <!-- Student Selection -->
+                <div class="sm:col-span-3">
+                    <label for="{{ form.student.id_for_label }}" class="block text-sm font-medium text-gray-700">
+                        {{ form.student.label }}
+                        <span class="text-red-500">*</span>
+                    </label>
+                    <div class="mt-1">
+                        {% render_field form.student class+="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md" onchange="updateFeeStructures(this)" %}
+                    </div>
+                    {% if form.student.errors %}
+                        <p class="mt-2 text-sm text-red-600">{{ form.student.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                
+                <!-- Fee Structure Selection -->
+                <div class="sm:col-span-3">
+                    <label for="{{ form.fee_structure.id_for_label }}" class="block text-sm font-medium text-gray-700">
+                        {{ form.fee_structure.label }}
+                        <span class="text-red-500">*</span>
+                    </label>
+                    <div class="mt-1">
+                        {% render_field form.fee_structure class+="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md" onchange="updateFeeAmount(this)" %}
+                    </div>
+                    {% if form.fee_structure.errors %}
+                        <p class="mt-2 text-sm text-red-600">{{ form.fee_structure.errors.0 }}</p>
+                    {% endif %}
+                    
+                    <!-- Fee Structure Details -->
+                    <div id="fee-structure-details" class="mt-2 p-2 bg-gray-50 rounded-md text-sm text-gray-600 hidden">
+                        <div><span class="font-medium">Type:</span> <span id="fee-type-display">N/A</span></div>
+                        <div class="mt-1"><span class="font-medium">Description:</span> <span id="fee-description">Select a fee structure to see details.</span></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
+                <!-- Amount -->
+                <div class="sm:col-span-2">
+                    <label for="{{ form.amount_paid.id_for_label }}" class="block text-sm font-medium text-gray-700">
+                        {{ form.amount_paid.label }}
+                        <span class="text-red-500">*</span>
+                    </label>
+                    <div class="mt-1 relative rounded-md shadow-sm">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <span class="text-gray-500 sm:text-sm">$</span>
+                        </div>
+                        {% render_field form.amount_paid class+="focus:ring-blue-500 focus:border-blue-500 block w-full pl-7 pr-12 sm:text-sm border-gray-300 rounded-md" %}
+                    </div>
+                    {% if form.amount_paid.errors %}
+                        <p class="mt-2 text-sm text-red-600">{{ form.amount_paid.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                
+                <!-- Payment Date -->
+                <div class="sm:col-span-2">
+                    <label for="{{ form.payment_date.id_for_label }}" class="block text-sm font-medium text-gray-700">
+                        {{ form.payment_date.label }}
+                        <span class="text-red-500">*</span>
+                    </label>
+                    <div class="mt-1">
+                        {% render_field form.payment_date class+="focus:ring-blue-500 focus:border-blue-500 block w-full sm:text-sm border-gray-300 rounded-md" %}
+                    </div>
+                    {% if form.payment_date.errors %}
+                        <p class="mt-2 text-sm text-red-600">{{ form.payment_date.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                
+                <!-- Payment Method -->
+                <div class="sm:col-span-2">
+                    <label for="{{ form.payment_method.id_for_label }}" class="block text-sm font-medium text-gray-700">
+                        {{ form.payment_method.label }}
+                        <span class="text-red-500">*</span>
+                    </label>
+                    <div class="mt-1">
+                        {% render_field form.payment_method class+="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md" %}
+                    </div>
+                    {% if form.payment_method.errors %}
+                        <p class="mt-2 text-sm text-red-600">{{ form.payment_method.errors.0 }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
+                <!-- Transaction ID -->
+                <div class="sm:col-span-3">
+                    <label for="{{ form.transaction_id.id_for_label }}" class="block text-sm font-medium text-gray-700">
+                        {{ form.transaction_id.label }}
+                    </label>
+                    <div class="mt-1">
+                        {% render_field form.transaction_id class+="focus:ring-blue-500 focus:border-blue-500 block w-full sm:text-sm border-gray-300 rounded-md" placeholder="Leave blank for cash payments" %}
+                    </div>
+                    {% if form.transaction_id.errors %}
+                        <p class="mt-2 text-sm text-red-600">{{ form.transaction_id.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                
+                <!-- Status -->
+                <div class="sm:col-span-3">
+                    <label for="{{ form.status.id_for_label }}" class="block text-sm font-medium text-gray-700">
+                        {{ form.status.label }}
+                        <span class="text-red-500">*</span>
+                    </label>
+                    <div class="mt-1">
+                        {% render_field form.status class+="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md" %}
+                    </div>
+                    {% if form.status.errors %}
+                        <p class="mt-2 text-sm text-red-600">{{ form.status.errors.0 }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Notes -->
+            <div>
+                <label for="{{ form.notes.id_for_label }}" class="block text-sm font-medium text-gray-700">
+                    {{ form.notes.label }}
+                </label>
+                <div class="mt-1">
+                    {% render_field form.notes class+="shadow-sm focus:ring-blue-500 focus:border-blue-500 block w-full sm:text-sm border border-gray-300 rounded-md" rows="3" %}
+                </div>
+                <p class="mt-2 text-sm text-gray-500">Any additional notes or details about this payment.</p>
+                {% if form.notes.errors %}
+                    <p class="mt-2 text-sm text-red-600">{{ form.notes.errors.0 }}</p>
+                {% endif %}
+            </div>
+            
+            <!-- Payment Summary -->
+            <div class="bg-gray-50 p-4 rounded-lg">
+                <h4 class="text-sm font-medium text-gray-700 mb-3">Payment Summary</h4>
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                    <div class="bg-white p-3 rounded-md shadow-sm">
+                        <p class="text-xs font-medium text-gray-500">Fee Amount</p>
+                        <p class="mt-1 text-lg font-semibold text-gray-900" id="fee-amount-display">0.00</p>
+                    </div>
+                    <div class="bg-white p-3 rounded-md shadow-sm">
+                        <p class="text-xs font-medium text-gray-500">Amount Paid</p>
+                        <p class="mt-1 text-lg font-semibold text-green-600" id="amount-paid-display">0.00</p>
+                    </div>
+                    <div class="bg-white p-3 rounded-md shadow-sm">
+                        <p class="text-xs font-medium text-gray-500">Balance</p>
+                        <p class="mt-1 text-lg font-semibold text-blue-600" id="balance-display">0.00</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Form Actions -->
+        <div class="mt-8 pt-5 border-t border-gray-200">
+            <div class="flex justify-between">
+                <a href="{% if form.instance.pk %}{% url 'fees:fee_payment_detail' form.instance.pk %}{% else %}{% url 'fees:fee_payment_list' %}{% endif %}" class="bg-white py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                    Cancel
+                </a>
+                <div class="space-x-3">
+                    {% if form.instance.pk %}
+                        <button type="submit" name="save_and_print" value="1" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
+                            <svg class="h-4 w-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                            </svg>
+                            Save & Print Receipt
+                        </button>
+                    {% else %}
+                        <button type="submit" name="save_and_add_another" value="1" class="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                            Save & Add Another
+                        </button>
+                    {% endif %}
+                    <button type="submit" class="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                        {% if form.instance.pk %}Update{% else %}Save{% endif %} Payment
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+{% block extra_js %}
+{{ block.super }}
+<script>
+    // Initialize the fee structure details when the page loads
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize date picker with today's date if empty
+        const paymentDateField = document.getElementById('{{ form.payment_date.id_for_label }}');
+        if (paymentDateField && !paymentDateField.value) {
+            const today = new Date().toISOString().split('T')[0];
+            paymentDateField.value = today;
+        }
+        
+        // Initialize fee structure details if a fee structure is already selected
+        const feeStructureSelect = document.getElementById('{{ form.fee_structure.id_for_label }}');
+        if (feeStructureSelect && feeStructureSelect.value) {
+            updateFeeAmount(feeStructureSelect);
+        }
+        
+        // Update amount paid display
+        const amountPaidField = document.getElementById('{{ form.amount_paid.id_for_label }}');
+        if (amountPaidField) {
+            amountPaidField.addEventListener('input', updatePaymentSummary);
+        }
+        
+        // Initial update of payment summary
+        updatePaymentSummary();
+    });
+    
+    // Function to update payment summary
+    function updatePaymentSummary() {
+        const amountPaid = parseFloat(document.getElementById('{{ form.amount_paid.id_for_label }}').value) || 0;
+        const feeAmount = parseFloat(document.getElementById('fee-amount-display').textContent) || 0;
+        
+        // Update displays
+        document.getElementById('amount-paid-display').textContent = amountPaid.toFixed(2);
+        document.getElementById('balance-display').textContent = (feeAmount - amountPaid).toFixed(2);
+        
+        // Update balance color based on value
+        const balanceDisplay = document.getElementById('balance-display');
+        if (amountPaid > feeAmount) {
+            balanceDisplay.classList.remove('text-blue-600', 'text-red-600');
+            balanceDisplay.classList.add('text-green-600');
+        } else if (amountPaid < feeAmount) {
+            balanceDisplay.classList.remove('text-blue-600', 'text-green-600');
+            balanceDisplay.classList.add('text-red-600');
+        } else {
+            balanceDisplay.classList.remove('text-red-600', 'text-green-600');
+            balanceDisplay.classList.add('text-blue-600');
+        }
+    }
+    
+    // Override the updateFeeAmount function to update the payment summary
+    const originalUpdateFeeAmount = window.updateFeeAmount;
+    window.updateFeeAmount = function(selectElement) {
+        originalUpdateFeeAmount(selectElement);
+        updatePaymentSummary();
+    };
+    
+    // Override the updateFeeStructures function to update the payment summary
+    const originalUpdateFeeStructures = window.updateFeeStructures;
+    window.updateFeeStructures = function(selectElement) {
+        originalUpdateFeeStructures(selectElement);
+        // Clear the fee amount display when student changes
+        document.getElementById('fee-amount-display').textContent = '0.00';
+        updatePaymentSummary();
+    };
+</script>
+{% endblock %}
+{% endblock %}

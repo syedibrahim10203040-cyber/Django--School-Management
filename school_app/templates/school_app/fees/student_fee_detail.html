@@ -1,0 +1,209 @@
+{% extends 'school_app/base.html' %}
+{% load humanize %}
+
+{% block title %}Fee Details - {{ student_fee.student.full_name }} - {{ student_fee.fee_structure.name }} - {{ block.super }}{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="max-w-4xl mx-auto">
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-800">Fee Details</h1>
+                <p class="text-gray-600">View and manage fee details for {{ student_fee.student.full_name }}</p>
+            </div>
+            <div class="flex space-x-3">
+                <a href="{% url 'fees:student_fee_list' %}" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                    Back to List
+                </a>
+                <a href="{% url 'fees:student_fee_create' %}" class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                    Add New Fee
+                </a>
+            </div>
+        </div>
+
+        <!-- Student and Fee Information -->
+        <div class="bg-white shadow overflow-hidden sm:rounded-lg mb-6">
+            <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+                <h3 class="text-lg leading-6 font-medium text-gray-900">
+                    {{ student_fee.fee_structure.name }} - {{ student_fee.academic_year }}
+                </h3>
+                <p class="mt-1 max-w-2xl text-sm text-gray-500">
+                    Fee details for {{ student_fee.student.full_name }} ({{ student_fee.student.roll_number }})
+                </p>
+            </div>
+            <div class="border-t border-gray-200">
+                <dl>
+                    <div class="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                        <dt class="text-sm font-medium text-gray-500">Student</dt>
+                        <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                            {{ student_fee.student.full_name }} ({{ student_fee.student.roll_number }})
+                        </dd>
+                    </div>
+                    <div class="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                        <dt class="text-sm font-medium text-gray-500">Class</dt>
+                        <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                            {{ student_fee.student.student_class.grade }} - {{ student_fee.student.student_class.section }}
+                        </dd>
+                    </div>
+                    <div class="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                        <dt class="text-sm font-medium text-gray-500">Fee Structure</dt>
+                        <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                            {{ student_fee.fee_structure.name }} ({{ student_fee.fee_structure.get_fee_type_display }})
+                        </dd>
+                    </div>
+                    <div class="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                        <dt class="text-sm font-medium text-gray-500">Academic Year</dt>
+                        <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                            {{ student_fee.academic_year }}
+                        </dd>
+                    </div>
+                    <div class="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                        <dt class="text-sm font-medium text-gray-500">Due Date</dt>
+                        <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                            {{ student_fee.due_date|date:"F d, Y" }}
+                            <span class="ml-2 px-2 inline-flex text-xs leading-5 font-semibold rounded-full {% if student_fee.is_overdue %}bg-red-100 text-red-800{% else %}bg-green-100 text-green-800{% endif %}">
+                                {{ student_fee.due_status }}
+                            </span>
+                        </dd>
+                    </div>
+                    <div class="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                        <dt class="text-sm font-medium text-gray-500">Amount</dt>
+                        <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                            ${{ student_fee.amount|floatformat:2|intcomma }}
+                        </dd>
+                    </div>
+                    {% if student_fee.discount %}
+                    <div class="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                        <dt class="text-sm font-medium text-gray-500">Discount</dt>
+                        <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                            {{ student_fee.discount.name }}
+                            ({{ student_fee.discount.get_discount_type_display }}: 
+                            {% if student_fee.discount.discount_type == 'PERCENT' %}
+                                {{ student_fee.discount.value }}% = ${{ student_fee.discount_amount|floatformat:2|intcomma }})
+                            {% else %}
+                                ${{ student_fee.discount.value|floatformat:2|intcomma }})
+                            {% endif %}
+                        </dd>
+                    </div>
+                    {% endif %}
+                    <div class="bg-{% if student_fee.discount %}white{% else %}gray-50{% endif %} px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                        <dt class="text-sm font-medium text-gray-500">Amount After Discount</dt>
+                        <dd class="mt-1 text-sm font-semibold text-gray-900 sm:mt-0 sm:col-span-2">
+                            ${{ student_fee.amount_after_discount|floatformat:2|intcomma }}
+                        </dd>
+                    </div>
+                    <div class="bg-{% if student_fee.discount %}gray-50{% else %}white{% endif %} px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                        <dt class="text-sm font-medium text-gray-500">Amount Paid</dt>
+                        <dd class="mt-1 text-sm text-green-600 font-semibold sm:mt-0 sm:col-span-2">
+                            ${{ student_fee.amount_paid|floatformat:2|intcomma }}
+                        </dd>
+                    </div>
+                    <div class="bg-{% if student_fee.discount %}white{% else %}gray-50{% endif %} px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                        <dt class="text-sm font-medium text-gray-500">Balance</dt>
+                        <dd class="mt-1 text-sm font-semibold {% if student_fee.balance > 0 %}text-red-600{% else %}text-green-600{% endif %} sm:mt-0 sm:col-span-2">
+                            ${{ student_fee.balance|floatformat:2|intcomma }}
+                            {% if student_fee.balance == 0 %}
+                                <span class="ml-2 px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                                    Paid in Full
+                                </span>
+                            {% endif %}
+                        </dd>
+                    </div>
+                    <div class="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                        <dt class="text-sm font-medium text-gray-500">Payment Status</dt>
+                        <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
+                                {% if student_fee.is_paid %}bg-green-100 text-green-800
+                                {% elif student_fee.amount_paid > 0 %}bg-yellow-100 text-yellow-800
+                                {% else %}bg-red-100 text-red-800{% endif %}">
+                                {{ student_fee.payment_status }}
+                            </span>
+                        </dd>
+                    </div>
+                </dl>
+            </div>
+        </div>
+
+        <!-- Payment History -->
+        <div class="bg-white shadow overflow-hidden sm:rounded-lg mb-6">
+            <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+                <h3 class="text-lg leading-6 font-medium text-gray-900">
+                    Payment History
+                </h3>
+                <p class="mt-1 max-w-2xl text-sm text-gray-500">
+                    All payments made for this fee
+                </p>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Method</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Received By</th>
+                            <th scope="col" class="relative px-6 py-3">
+                                <span class="sr-only">Actions</span>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        {% for payment in student_fee.payments.all %}
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                {{ payment.payment_date|date:"M d, Y" }}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                ${{ payment.amount_paid|floatformat:2|intcomma }}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                {{ payment.get_payment_method_display }}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
+                                    {% if payment.status == 'COMPLETED' %}bg-green-100 text-green-800
+                                    {% elif payment.status == 'PENDING' %}bg-yellow-100 text-yellow-800
+                                    {% elif payment.status == 'FAILED' %}bg-red-100 text-red-800
+                                    {% else %}bg-gray-100 text-gray-800{% endif %}">
+                                    {{ payment.get_status_display }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                {{ payment.received_by.get_full_name|default:payment.received_by.username }}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                <a href="{% url 'fees:fee_payment_detail' payment.pk %}" class="text-indigo-600 hover:text-indigo-900">View</a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="px-6 py-4 text-center text-sm text-gray-500">
+                                No payment records found.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex justify-between items-center mt-6">
+            <div>
+                <a href="{% url 'fees:student_fee_list' %}" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                    Back to List
+                </a>
+            </div>
+            <div class="flex space-x-3">
+                <a href="{% url 'fees:student_fee_edit' student_fee.pk %}" class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                    Edit Fee
+                </a>
+                <a href="{% url 'fees:fee_payment_create' %}?student_fee={{ student_fee.id }}" class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
+                    Record Payment
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

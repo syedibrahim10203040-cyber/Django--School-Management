@@ -1,0 +1,46 @@
+{% extends 'school_app/base.html' %}
+{% block title %}Classes - School Management System{% endblock %}
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+    <div><h1 class="text-3xl font-bold text-gray-900">Classes</h1><p class="text-gray-600 mt-1">Manage class records</p></div>
+    <a href="{% url 'class_create' %}" class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-lg flex items-center space-x-2 transition-colors"><i data-lucide="plus-circle" class="w-5 h-5"></i><span>Add Class</span></a>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    {% for class in classes %}
+    <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow">
+        <div class="flex justify-between items-start mb-4">
+            <div>
+                <h3 class="text-xl font-bold text-gray-900">{{ class }}</h3>
+                <p class="text-gray-600 text-sm mt-1">{% if class.room_number %}Room {{ class.room_number }}{% else %}No room assigned{% endif %}</p>
+            </div>
+            <div class="bg-purple-100 rounded-full p-2">
+                <i data-lucide="book-open" class="w-6 h-6 text-purple-600"></i>
+            </div>
+        </div>
+        <div class="space-y-2 mb-4">
+            <div class="flex justify-between text-sm">
+                <span class="text-gray-500">Capacity:</span>
+                <span class="font-medium text-gray-900">{{ class.capacity }} students</span>
+            </div>
+            <div class="flex justify-between text-sm">
+                <span class="text-gray-500">Enrolled:</span>
+                <span class="font-medium text-gray-900">{{ class.student_count }} students</span>
+            </div>
+        </div>
+        <div class="flex space-x-2">
+            <a href="{% url 'class_detail' class.pk %}" class="flex-1 text-center px-4 py-2 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 transition-colors text-sm font-medium">View</a>
+            <a href="{% url 'class_update' class.pk %}" class="flex-1 text-center px-4 py-2 bg-green-50 text-green-600 rounded-lg hover:bg-green-100 transition-colors text-sm font-medium">Edit</a>
+            <a href="{% url 'class_delete' class.pk %}" class="px-4 py-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors text-sm font-medium">Delete</a>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-span-full text-center py-12">
+        <i data-lucide="book-open" class="w-16 h-16 text-gray-400 mx-auto mb-4"></i>
+        <h3 class="text-lg font-medium text-gray-900 mb-2">No classes found</h3>
+        <p class="text-gray-500 mb-4">Get started by adding your first class.</p>
+        <a href="{% url 'class_create' %}" class="inline-flex items-center px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors"><i data-lucide="plus-circle" class="w-4 h-4 mr-2"></i>Add Class</a>
+    </div>
+    {% endfor %}
+</div>
+<script>lucide.createIcons();</script>
+{% endblock %}

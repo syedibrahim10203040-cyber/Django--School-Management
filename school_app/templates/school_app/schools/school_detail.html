@@ -1,0 +1,162 @@
+{% extends 'school_app/base.html' %}
+
+{% block title %}{{ school.name }} - School Management System{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <a href="{% url 'school_list' %}" class="text-red-600 hover:text-red-800 flex items-center space-x-1 mb-4">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        <span>Back to Schools</span>
+    </a>
+    <div class="flex justify-between items-start">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">{{ school.name }}</h1>
+            <p class="text-gray-600 mt-1">{{ school.code }}</p>
+        </div>
+        <div class="flex space-x-3">
+            <a href="{% url 'school_update' school.pk %}" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors">
+                <i data-lucide="edit" class="w-4 h-4"></i>
+                <span>Edit</span>
+            </a>
+            <a href="{% url 'school_delete' school.pk %}" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                <span>Delete</span>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <div class="card-hover glass-effect rounded-2xl p-6 border border-indigo-100">
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <p class="text-slate-500 text-sm font-medium uppercase tracking-wide">Students</p>
+                <p class="text-4xl font-bold bg-gradient-to-r from-indigo-600 to-blue-600 bg-clip-text text-transparent mt-2">{{ total_students }}</p>
+            </div>
+            <div class="bg-gradient-to-br from-indigo-500 to-blue-600 rounded-2xl p-4 shadow-lg">
+                <i data-lucide="users" class="w-8 h-8 text-white"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-hover glass-effect rounded-2xl p-6 border border-purple-100">
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <p class="text-slate-500 text-sm font-medium uppercase tracking-wide">Teachers</p>
+                <p class="text-4xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent mt-2">{{ total_teachers }}</p>
+            </div>
+            <div class="bg-gradient-to-br from-purple-500 to-pink-600 rounded-2xl p-4 shadow-lg">
+                <i data-lucide="user-check" class="w-8 h-8 text-white"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-hover glass-effect rounded-2xl p-6 border border-pink-100">
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <p class="text-slate-500 text-sm font-medium uppercase tracking-wide">Classes</p>
+                <p class="text-4xl font-bold bg-gradient-to-r from-pink-600 to-rose-600 bg-clip-text text-transparent mt-2">{{ total_classes }}</p>
+            </div>
+            <div class="bg-gradient-to-br from-pink-500 to-rose-600 rounded-2xl p-4 shadow-lg">
+                <i data-lucide="book-open" class="w-8 h-8 text-white"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-hover glass-effect rounded-2xl p-6 border border-blue-100">
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <p class="text-slate-500 text-sm font-medium uppercase tracking-wide">Subjects</p>
+                <p class="text-4xl font-bold bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent mt-2">{{ total_subjects }}</p>
+            </div>
+            <div class="bg-gradient-to-br from-blue-500 to-cyan-600 rounded-2xl p-4 shadow-lg">
+                <i data-lucide="book" class="w-8 h-8 text-white"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- School Information -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="lg:col-span-2 space-y-6">
+        <div class="glass-effect rounded-2xl p-6 border border-slate-200">
+            <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                <i data-lucide="info" class="w-5 h-5 mr-2 text-red-600"></i>
+                School Information
+            </h2>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <p class="text-sm text-gray-500">School Name</p>
+                    <p class="text-gray-900 font-medium">{{ school.name }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">School Code</p>
+                    <p class="text-gray-900 font-medium">{{ school.code }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">Email</p>
+                    <p class="text-gray-900 font-medium">{{ school.email }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">Phone</p>
+                    <p class="text-gray-900 font-medium">{{ school.phone }}</p>
+                </div>
+                {% if school.website %}
+                <div>
+                    <p class="text-sm text-gray-500">Website</p>
+                    <a href="{{ school.website }}" target="_blank" class="text-blue-600 hover:underline">{{ school.website }}</a>
+                </div>
+                {% endif %}
+                {% if school.principal_name %}
+                <div>
+                    <p class="text-sm text-gray-500">Principal</p>
+                    <p class="text-gray-900 font-medium">{{ school.principal_name }}</p>
+                </div>
+                {% endif %}
+                <div class="col-span-2">
+                    <p class="text-sm text-gray-500">Address</p>
+                    <p class="text-gray-900 font-medium">{{ school.address }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="space-y-6">
+        <div class="glass-effect rounded-2xl p-6 border border-slate-200">
+            <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                <i data-lucide="calendar" class="w-5 h-5 mr-2 text-red-600"></i>
+                Details
+            </h2>
+            <div class="space-y-4">
+                {% if school.established_date %}
+                <div>
+                    <p class="text-sm text-gray-500">Established</p>
+                    <p class="text-gray-900 font-medium">{{ school.established_date|date:"F d, Y" }}</p>
+                </div>
+                {% endif %}
+                <div>
+                    <p class="text-sm text-gray-500">Status</p>
+                    {% if school.is_active %}
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Active</span>
+                    {% else %}
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Inactive</span>
+                    {% endif %}
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">Created At</p>
+                    <p class="text-gray-900 font-medium text-sm">{{ school.created_at|date:"F d, Y H:i" }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">Last Updated</p>
+                    <p class="text-gray-900 font-medium text-sm">{{ school.updated_at|date:"F d, Y H:i" }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    lucide.createIcons();
+</script>
+{% endblock %}
